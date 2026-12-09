@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>ORбита — вход</title>
+<style>
+body{margin:0;padding:32px 24px;background:#0E0F11;color:#F2F3F5;font:18px/1.5 system-ui,sans-serif}
+h2{font-size:26px;margin:0 0 12px}
+a.b{display:inline-block;margin-top:16px;padding:14px 22px;border-radius:14px;background:#B4E503;color:#0E0F11;text-decoration:none;font-weight:600}
+p.m{color:#9AA0A6;font-size:15px}
+</style></head><body>
+<h2 id="t">Готово</h2>
+<p id="s">Вход принят — возвращаем вас в ORбиту.</p>
+<p><a class="b" id="b" href="#">Вернуться в ORбиту</a></p>
+<p class="m">Эта страница только передаёт ответ OpenRouter в приложение ORбита на вашем устройстве. Она ничего не сохраняет и не отправляет.</p>
+<script>
+// Мостик входа ORбиты для Auth Tab (09.12.2026): OpenRouter возвращает сюда ?code=…&state=…, страница передаёт их в приложение ссылкой orbita://cb.
+// Код без секрета, который хранится только в приложении (PKCE), бесполезен.
+(function(){
+  var q = new URLSearchParams(location.search), code = q.get('code') || '', st = q.get('state') || '';
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  if (!/^[A-Za-z0-9._~-]{1,200}$/.test(code) || !/^[A-Za-z0-9_-]{1,64}$/.test(st)) {
+    document.getElementById('t').textContent = 'Нечего передавать';
+    document.getElementById('s').textContent = 'Откройте ORбиту и начните вход заново.';
+    document.getElementById('b').style.display = 'none';
+    return;
+  }
+  // cba.html — для окна Auth Tab (Chrome 137+): простая ссылка, окно перехватывает её само и возвращает ответ в ORбиту
+  var link = 'orbita://cb?code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(st);
+  document.getElementById('b').href = link;
+  location.href = link;
+})();
+</script>
+</body></html>
